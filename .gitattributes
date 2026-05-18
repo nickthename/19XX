@@ -1,6 +1,9 @@
 # Don'tAuto detect text files and perform LF normalization
 * text=input
 
+# Existing assembly files include deliberate/mixed line endings in a few places.
+*.asm -text
+
 # Custom for Visual Studio
 *.cs     diff=csharp
 

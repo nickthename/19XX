@@ -4,6 +4,8 @@
 # Dev Info
 *.log
 *.sym
+debug_asms/
+roms/**/CPULOG.txt
 
 # Tools
 tools/*

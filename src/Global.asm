@@ -13,7 +13,7 @@ scope Global {
     // a0 - ROM address | 0x00FFFFFF
     // a1 - RAM vAddress
     // a2 - nBytes 
-    constant dma_copy_(0x80002CA0)
+    constant dma_copy_(0x80002A80)
 
     // @ Description
     // Writing 0x00000001 to this word will load the screen at current_screen.
@@ -23,76 +23,76 @@ scope Global {
     // Gets a random int from (0, N-1)
     // @ Arguments
     // a0 - N 
-    constant get_random_int_(0x80018994)
+    constant get_random_int_(0x80018734)
     
     // @ Description
     // Byte, Current screen value is here (CSS = 0x10, Debug = 0x03/0x04)
-    constant current_screen(0x800A4AD0)
+    constant current_screen(0x800A2A90)
 
     // @ Description
     // Byte, previous screen value is here
-    constant previous_screen(0x800A4AD1)
+    constant previous_screen(0x800A2A91)
 
     // @ Description
     scope vs {
         // @ Description
         // Byte, contains the versus stage stage id
-        constant stage(0x800A4D09) 
+        constant stage(0x800A2CC9)
 
         // @ Description
         // Byte, boolean for if teams are enabled, 0 = off, 1 = on
-        constant teams(0x800A4D0A) 
+        constant teams(0x800A2CCA)
 
         // @ Description
         // Byte, 1 = time, 2 = stock, 3 = both
-        constant game_mode(0x800A4D0B)
+        constant game_mode(0x800A2CCB)
 
         // @ Description
         // Byte, 2 = 2 min, 100 = infinite
-        constant time(0x800A4D0E)
+        constant time(0x800A2CCE)
 
         // @ Description
         // Byte, 0 = 1 stock
-        constant stocks(0x800A4D0F)
+        constant stocks(0x800A2CCF)
 
         // @ Description
         // Byte, 0 = off, 1 = on, 2 = auto
-        constant handicap(0x800A4D10)
+        constant handicap(0x800A2CD0)
 
         // @ Description
         // Byte, 0 = off, 1 = on
-        constant team_attack(0x800A4D11)
+        constant team_attack(0x800A2CD1)
 
         // @ Description
         // Byte, 0 = off, 1 = on
-        constant stage_select(0x800A4D12)
+        constant stage_select(0x800A2CD2)
 
         // @ Description
         // Byte, 50 = 50%, 200 = 200%
-        constant damage(0x800A4D13)
+        constant damage(0x800A2CD3)
 
         // @ Description
         // Word, timer in second
-        constant timer(0x800A4D1C)
+        constant timer(0x800A2CDC)
 
         // @ Description
         // Byte, 0 = none, 5 = high
-        constant item_frequency(0x800A4D24)
+        constant item_frequency(0x800A2CE4)
 
         // @ Description
         // Pointer to player structs on versus screen
         constant P_OFFSET(0x20)
         constant P_DIFF(0x74)
-        constant p1(0x800A4D28)
-        constant p2(0x800A4D9C)
-        constant p3(0x800A4E10)
-        constant p4(0x800A4E84)
+        constant p1(0x800A2CE8)
+        constant p2(0x800A2D5C)
+        constant p3(0x800A2DD0)
+        constant p4(0x800A2E44)
     }
 
     // @ Description
-    // Pointer to match setting. For versus, (0x0000(this) == 0x800A4D08) which is the address of
+    // Pointer to match setting. For versus, (0x0000(this) == 0x800A2CC8) which is the address of
     // the above vs scope.
-    constant match_info(0x800A50E8)
+    constant match_info(0x800A30A8)
 
 
     // @ Description
@@ -112,7 +112,7 @@ scope Global {
 
     // @ Description
     // player struct list head
-    constant p_struct_head(0x80130D84)
+    constant p_struct_head(0x8012E914)
     constant P_STRUCT_LENGTH(0x0B50)
 }
 

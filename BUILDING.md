@@ -22,7 +22,7 @@ $   brew install xdelta
 $   pacman -S xdelta3
 ```
 
-## 19XX
+## 19XXTE+J
 1. In a terminal of your choice, navigate to your desired path.
 2. Clone this repository.
 ```
@@ -38,12 +38,14 @@ $   cd 19XX
 $   make build
 ```
 
-5. Copy your vanilla, NTSC-U, big-endian (.z64) ROM titled "original.z64" into the roms folder.
+5. Copy your vanilla, NTSC-J, big-endian (.z64) ROM titled "All-Star! Dairantou Smash Brothers (J) [!].z64" into the roms folder.
 ```
-$   cp <rom_path> ./roms/original.z64
+$   cp <rom_path> "./roms/All-Star! Dairantou Smash Brothers (J) [!].z64"
 ```
 
-6. Build 19XXTE and 19XXCE
+6. Build 19XXTE+J.
 ```
 $   make
 ```
+
+The output ROM is written to `roms/19XXTE+J.z64`.

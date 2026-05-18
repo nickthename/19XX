@@ -12,33 +12,36 @@ include "OS.asm"
 include "Global.asm"
 
 scope TimedStock {
-    constant calculate_time_score_(0x801373F4)
-    constant calculate_stock_score_(0x801373CC)
+    // JP results branch targets inside mnVSResultsInitRankings.
+    // TimedStock.pick_scoring_ tail-jumps back into one of these paths after
+    // deciding whether the match ended by stocks or by timer.
+    constant calculate_time_score_(0x80134F94)
+    constant calculate_stock_score_(0x80134F6C)
 
     // @ Description
     // Enable TimedStock scoring for FFA (mode = 2 to mode = 3)
-    OS.patch_start(0x001241A0, 0x801337F0)
+    OS.patch_start(0x00124AA8, 0x801317B8)
     ori     t8, r0, 0x0003                  // t8 = (stock & time)
     OS.patch_end()
 
     // @ Description
     // Enable TimedStock scoring for Teams (mode = 2 to mode = 3)
-    OS.patch_start(0x001241B4, 0x80133804)
+    OS.patch_start(0x00124ABC, 0x801317CC)
     ori     t9, r0, 0x0003                  // t9 = (stock & time)
     OS.patch_end()
 
     // @ Description
     // This block originally used a bitwise and for time (mode & 1) but now checks against time to 
     // determine whether or not to display stock_number of stock icons.
-    OS.patch_start(0x001389F8, 0x8013A778)
+    OS.patch_start(0x00139888, 0x8013B608)
     lli     t6, 0x0001
-    bnel    t6, t5, 0x8013A790
+    bnel    t6, t5, 0x8013B620
     OS.patch_end()
 
     // @ Description
     // Correct scoring. The check usually checks against 0x02 (stock) but the mode will always be
     // 1 or 3. The simple fix is to change 2 to 3
-    OS.patch_start(0x00156560, 0x801373C0)
+    OS.patch_start(0x00157730, 0x80134F60)
     addiu   at, r0, 0x0003
     OS.patch_end()
 
@@ -53,7 +56,7 @@ scope TimedStock {
     // @ Free Registers
     // t6, t7
     scope score_fix_: {
-        OS.patch_start(0x155DA8, 0x80136C08)
+        OS.patch_start(0x156F78, 0x801347A8)
         j   score_fix_
         nop
         OS.patch_end()
@@ -66,21 +69,21 @@ scope TimedStock {
 
         _stock:
         sll     v1, a0, 0x0002              // (original) v1 = offset = player * 4 
-        lui     t6, 0x8014                  // (original) t6 = address of ?
+        lui     t6, 0x8013                  // (original) t6 = address of ?
         addu    t6, t6, v1                  // (original) t6 = address of ? + offset
-        lw      t6, 0x9B90 (t6)             // (original) t6 = deaths
+        lw      t6, 0x7730 (t6)             // (original) t6 = deaths
         li      t7, Global.vs.stocks        // t7 = address of stocks_setting
         lbu     t7, 0x0000(t7)              // t7 = stocks_setting
-        subu    v0, t6, t7                  // v0 = score = stocks_setting - deaths
+        subu    v0, t7, t6                  // v0 = score = stocks_setting - deaths
         b       _end
         nop
         
         _time:
         sll     v1, a0, 0x0002              // (original) v1 = offset = player * 4 
-        lui     t6, 0x8014                  // (original) t6 = address of ?
+        lui     t6, 0x8013                  // (original) t6 = address of ?
         addu    t6, t6, v1                  // (original) t6 = address of ? + offset
-        lw      t7, 0x9B90(t6)              // (original) t7 = deaths
-        lw      t6, 0x9B80(t6)              // (original) t6 = KOs
+        lw      t7, 0x7730(t6)              // (original) t7 = deaths
+        lw      t6, 0x7720(t6)              // (original) t6 = KOs
         subu    v0, t6, t7                  // (original) v0 = score = KOs - deaths
     
         _end:
@@ -92,7 +95,7 @@ scope TimedStock {
     // @ Description
     // Correct scoring (time/stock mode update) [bit]
     scope pick_scoring_: {
-        OS.patch_start(0x156564, 0x801373C4)
+        OS.patch_start(0x157734, 0x80134F64)
         j   pick_scoring_ 
         OS.patch_end()
 
@@ -114,16 +117,16 @@ scope TimedStock {
     }
 
     // Prevent sudden death [bit]
-    OS.patch_start(0x10A4EC, 0x8018D5FC)
+    OS.patch_start(0x10A1FC, 0x8018AF6C)
     lbu     t6, 0x0003(t5)
     lui     a0, 0x800A
-    addiu   a0, a0, 0x4EF8
+    addiu   a0, a0, 0x2EB8
     lli     t7, 0x0001
-    beq     t6, t7, 0x8018D61C
+    beq     t6, t7, 0x8018AF8C
     OS.patch_end()
 
     // Always view full results screen [bit]
-    OS.patch_start(0x15688C, 0x801376EC)
+    OS.patch_start(0x157A5C, 0x8013528C)
     nop
     OS.patch_end()
 }

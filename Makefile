@@ -1,63 +1,27 @@
-all:
-	# assemble rom
-	tools/_bass -o roms/19XXCE.z64 19XXCE.asm -sym CE.sym > CE.log
-	tools/_bass -o roms/19XXTE.z64 19XXTE.asm -sym TE.sym > TE.log
-	tools/_bass -o roms/19XXTE+.z64 19XXTE+.asm -sym TE+.sym > TE+.log
-	tools/_bass -o roms/19XXTE-.z64 19XXTE-.asm -sym TE-.sym > TE-.log
-	tools/_bass -o roms/19XXG6.z64 19XXG6.asm -sym G6.sym > G6.log
-	tools/_bass -o roms/19XXNE.z64 19XXNE.asm -sym NE.sym > NE.log
+SHELL := powershell.exe
+.SHELLFLAGS := -NoProfile -ExecutionPolicy Bypass -Command
 
+MSYS_PATH ?= C:\msys64\ucrt64\bin;C:\msys64\usr\bin
+BASS ?= .\tools\_bass.exe
+N64CRC ?= .\tools\n64crc.exe
+OUT_ROM ?= .\roms\19XXTE+J.z64
+OUT_LOG ?= .\TE+J.log
+OUT_SYM ?= .\TE+J.sym
+ENTRY ?= .\19XXTE+.asm
 
-	# update checksum
-	tools/n64crc roms/19XXCE.z64 > /dev/null
-	tools/n64crc roms/19XXTE.z64 > /dev/null
-	tools/n64crc roms/19XXTE+.z64 > /dev/null
-	tools/n64crc roms/19XXTE-.z64 > /dev/null
-	tools/n64crc roms/19XXG6.z64 > /dev/null
-	tools/n64crc roms/19XXNE.z64 > /dev/null
+ASM_SOURCES := $(wildcard src/*.asm)
+
+.PHONY: all build clean
+
+all: $(OUT_ROM)
 
 build:
-	# clean
-	make clean
+	$$ErrorActionPreference = 'Stop'; $$env:PATH = '$(MSYS_PATH);' + $$env:PATH; & 'make.exe' -C '.\tools'; if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; $$bass = @('.\tools\bass\bass\bass.exe', '.\tools\bass\bass\bass') | Where-Object { Test-Path -LiteralPath $$_ } | Select-Object -First 1; if ($$null -eq $$bass) { throw 'bass binary was not built' }; Copy-Item -LiteralPath $$bass -Destination '.\tools\_bass.exe' -Force; if ((Test-Path -LiteralPath '.\tools\n64crc') -and !(Test-Path -LiteralPath '.\tools\n64crc.exe')) { Copy-Item -LiteralPath '.\tools\n64crc' -Destination '.\tools\n64crc.exe' -Force }
 
-	# build tools
-	cd tools; make
-	cp tools/bass/bass/bass tools/_bass
-
-	# remove bass git repository
-	rm -rf tools/bass
-
-scrub:
-	# remove patches
-	rm -rf patches/*.xdelta
+$(OUT_ROM): $(ENTRY) $(ASM_SOURCES)
+	$$ErrorActionPreference = 'Stop'; $$env:PATH = '$(MSYS_PATH);' + $$env:PATH; & '$(BASS)' -o '$(OUT_ROM)' '$(ENTRY)' -sym '$(OUT_SYM)' *> '$(OUT_LOG)'; if ($$LASTEXITCODE -ne 0) { exit $$LASTEXITCODE }; & '$(N64CRC)' '$(OUT_ROM)' *> $$null; exit $$LASTEXITCODE
 
 clean:
-	# remove roms
-	rm -rf roms/19XX*.z64
-
-	# remove patches
-	rm -rf patches/19XX*.xdelta
-
-	# remove log files
-	rm -rf *.log
-	rm -rf *.sym
-
-	# remove bass github repository
-	rm -rf tools/bass
-
-	# remove executables
-	rm -rf tools/*.exe
-	rm -rf tools/_bass
-	rm -rf tools/n64crc
-
-	# remove patches
-	make scrub
-
-release:
-	# create patch files
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXCE.z64 19XXCE.xdelta
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXTE.z64 19XXTE.xdelta
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXTE+.z64 19XXTE+.xdelta
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXTE-.z64 19XXTE-.xdelta
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXG6.z64 19XXG6.xdelta
-	xdelta3 -S none -e -f -s roms/original.z64 roms/19XXNE.z64 19XXNE.xdelta
+	Remove-Item -LiteralPath '$(OUT_ROM)' -ErrorAction SilentlyContinue
+	Remove-Item -LiteralPath '$(OUT_LOG)' -ErrorAction SilentlyContinue
+	Remove-Item -LiteralPath '$(OUT_SYM)' -ErrorAction SilentlyContinue
